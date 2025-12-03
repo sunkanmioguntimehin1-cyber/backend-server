@@ -1,0 +1,1100 @@
+{
+	"info": {
+		"_postman_id": "makkah-masjid-api-collection",
+		"name": "Makkah Masjid API",
+		"description": "Complete API collection for Makkah Masjid Multi-tenant Management System\n\n**Base URL**: `http://localhost:3000`\n\n**Authentication**:\n- Admin endpoints use Bearer Token (JWT)\n- Member endpoints use API Key (`x-api-key` header)\n- Some endpoints require both API Key and Bearer Token\n\n**Environment Variables**:\n- `base_url`: http://localhost:3000\n- `api_key`: Your tenant API key\n- `admin_token`: JWT token from admin login\n- `member_token`: JWT token from member login",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						},
+						"description": "Check if the API service is healthy and database is connected"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Root",
+			"item": [
+				{
+					"name": "Get API Info",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": ["{{base_url}}"],
+							"path": [""]
+						},
+						"description": "Get API endpoints information"
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin Auth",
+			"item": [
+				{
+					"name": "Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.access_token) {",
+									"        pm.environment.set('admin_token', jsonData.access_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/admin/auth/login",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "auth", "login"]
+						},
+						"description": "Login as admin. Returns JWT token that will be saved to `admin_token` environment variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current Admin",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "auth", "me"]
+						},
+						"description": "Get current admin information. Requires Bearer token."
+					},
+					"response": []
+				},
+				{
+					"name": "Admin Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/admin/auth/logout",
+							"host": ["{{base_url}}"],
+							"path": ["admin", "auth", "logout"]
+						},
+						"description": "Logout admin. Since JWT is stateless, this is mainly for client-side cleanup."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Member Auth",
+			"item": [
+				{
+					"name": "Member Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    var jsonData = pm.response.json();",
+									"    if (jsonData.access_token) {",
+									"        pm.environment.set('member_token', jsonData.access_token);",
+									"    }",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"umaid123\",\n  \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members/login",
+							"host": ["{{base_url}}"],
+							"path": ["members", "login"]
+						},
+						"description": "Login as member. Requires API key. Returns JWT token saved to `member_token`."
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"member@example.com\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members/forgot-password",
+							"host": ["{{base_url}}"],
+							"path": ["members", "forgot-password"]
+						},
+						"description": "Request password reset. Sends email with reset token if account exists."
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"token\": \"reset-token-from-email\",\n  \"newPassword\": \"newpassword123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members/reset-password",
+							"host": ["{{base_url}}"],
+							"path": ["members", "reset-password"]
+						},
+						"description": "Reset password using token from email."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Members",
+			"item": [
+				{
+					"name": "Register Member (Public)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"ahmed_hassan\",\n  \"email\": \"ahmed@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"Ahmed Hassan\",\n  \"phone\": \"+1234567890\",\n  \"role\": \"member\",\n  \"status\": \"Active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members/register",
+							"host": ["{{base_url}}"],
+							"path": ["members", "register"]
+						},
+						"description": "Public member registration. Only requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Member (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"username\": \"new_member\",\n  \"email\": \"newmember@example.com\",\n  \"password\": \"password123\",\n  \"name\": \"New Member\",\n  \"phone\": \"+1234567890\",\n  \"role\": \"member\",\n  \"status\": \"Active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members",
+							"host": ["{{base_url}}"],
+							"path": ["members"]
+						},
+						"description": "Create member (admin only). Requires Bearer token and API key."
+					},
+					"response": []
+				},
+				{
+					"name": "List Members",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/members?status=Active",
+							"host": ["{{base_url}}"],
+							"path": ["members"],
+							"query": [
+								{
+									"key": "status",
+									"value": "Active",
+									"description": "Filter by status: Active or Inactive"
+								}
+							]
+						},
+						"description": "List all members. Optional status filter. Requires Bearer token and API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Member by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/members/:id",
+							"host": ["{{base_url}}"],
+							"path": ["members", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "member-id-here",
+									"description": "Member ID"
+								}
+							]
+						},
+						"description": "Get member by ID. Requires Bearer token and API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Member",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Updated Name\",\n  \"phone\": \"+9876543210\",\n  \"status\": \"Active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/members/:id",
+							"host": ["{{base_url}}"],
+							"path": ["members", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "member-id-here",
+									"description": "Member ID"
+								}
+							]
+						},
+						"description": "Update member. Partial updates allowed. Requires Bearer token and API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Member",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}",
+								"type": "text"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/members/:id",
+							"host": ["{{base_url}}"],
+							"path": ["members", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "member-id-here",
+									"description": "Member ID"
+								}
+							]
+						},
+						"description": "Delete member. Requires Bearer token and API key."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Prayer Times",
+			"item": [
+				{
+					"name": "Create Prayer Time",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"name\": \"Fajr\",\n  \"adhan\": \"5:30 AM\",\n  \"iqamah\": \"5:45 AM\",\n  \"date\": \"2024-12-01T00:00:00Z\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/prayer-times",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times"]
+						},
+						"description": "Create prayer time. Requires API key.\n\nPrayer names: Fajr, Dhuhr, Asr, Maghrib, Isha"
+					},
+					"response": []
+				},
+				{
+					"name": "List All Prayer Times",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/prayer-times",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times"]
+						},
+						"description": "List all prayer times. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Today's Prayer Times",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/prayer-times/today",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times", "today"]
+						},
+						"description": "Get today's prayer times. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Prayer Time by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/prayer-times/:id",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "prayer-time-id-here",
+									"description": "Prayer Time ID"
+								}
+							]
+						},
+						"description": "Get prayer time by ID. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Prayer Time",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"adhan\": \"5:35 AM\",\n  \"iqamah\": \"5:50 AM\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/prayer-times/:id",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "prayer-time-id-here",
+									"description": "Prayer Time ID"
+								}
+							]
+						},
+						"description": "Update prayer time. Partial updates allowed. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Prayer Time",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/prayer-times/:id",
+							"host": ["{{base_url}}"],
+							"path": ["prayer-times", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "prayer-time-id-here",
+									"description": "Prayer Time ID"
+								}
+							]
+						},
+						"description": "Delete prayer time. Requires API key."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Announcements",
+			"item": [
+				{
+					"name": "Create Announcement",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Friday Prayer Reminder\",\n  \"content\": \"Please join us for Friday prayer at 1:15 PM\",\n  \"imageUrl\": \"https://example.com/image.jpg\",\n  \"status\": \"Active\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/announcements",
+							"host": ["{{base_url}}"],
+							"path": ["announcements"]
+						},
+						"description": "Create announcement. Requires API key.\n\nStatus: Active or Inactive"
+					},
+					"response": []
+				},
+				{
+					"name": "List Announcements",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/announcements?status=Active",
+							"host": ["{{base_url}}"],
+							"path": ["announcements"],
+							"query": [
+								{
+									"key": "status",
+									"value": "Active",
+									"description": "Filter by status: Active or Inactive"
+								}
+							]
+						},
+						"description": "List announcements. Optional status filter. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Announcement by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/announcements/:id",
+							"host": ["{{base_url}}"],
+							"path": ["announcements", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "announcement-id-here",
+									"description": "Announcement ID"
+								}
+							]
+						},
+						"description": "Get announcement by ID. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Announcement",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated Title\",\n  \"content\": \"Updated content\",\n  \"status\": \"Inactive\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/announcements/:id",
+							"host": ["{{base_url}}"],
+							"path": ["announcements", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "announcement-id-here",
+									"description": "Announcement ID"
+								}
+							]
+						},
+						"description": "Update announcement. Partial updates allowed. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Announcement",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/announcements/:id",
+							"host": ["{{base_url}}"],
+							"path": ["announcements", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "announcement-id-here",
+									"description": "Announcement ID"
+								}
+							]
+						},
+						"description": "Delete announcement. Requires API key."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Masjid Events",
+			"item": [
+				{
+					"name": "Create Event",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Friday Khutbah\",\n  \"description\": \"Weekly Friday prayer and sermon\",\n  \"imageUrl\": \"https://example.com/event.jpg\",\n  \"date\": \"2024-12-01T12:00:00Z\",\n  \"attendees\": 450,\n  \"status\": \"Upcoming\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/masjid-events",
+							"host": ["{{base_url}}"],
+							"path": ["masjid-events"]
+						},
+						"description": "Create masjid event. Requires API key.\n\nStatus: Upcoming, Completed, Cancelled"
+					},
+					"response": []
+				},
+				{
+					"name": "List Events",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/masjid-events",
+							"host": ["{{base_url}}"],
+							"path": ["masjid-events"]
+						},
+						"description": "List all masjid events. Supports query parameters for filtering. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Event by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/masjid-events/:id",
+							"host": ["{{base_url}}"],
+							"path": ["masjid-events", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "event-id-here",
+									"description": "Event ID"
+								}
+							]
+						},
+						"description": "Get event by ID. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Event",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"title\": \"Updated Event Title\",\n  \"attendees\": 500,\n  \"status\": \"Completed\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/masjid-events/:id",
+							"host": ["{{base_url}}"],
+							"path": ["masjid-events", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "event-id-here",
+									"description": "Event ID"
+								}
+							]
+						},
+						"description": "Update event. Partial updates allowed. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Event",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/masjid-events/:id",
+							"host": ["{{base_url}}"],
+							"path": ["masjid-events", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "event-id-here",
+									"description": "Event ID"
+								}
+							]
+						},
+						"description": "Delete event. Requires API key."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Donations",
+			"item": [
+				{
+					"name": "Create Donation",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"donorName\": \"Ahmed Al-Farsi\",\n  \"amount\": 500.00,\n  \"purpose\": \"General Fund\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/donations",
+							"host": ["{{base_url}}"],
+							"path": ["donations"]
+						},
+						"description": "Create donation. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "List Donations",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/donations",
+							"host": ["{{base_url}}"],
+							"path": ["donations"]
+						},
+						"description": "List all donations. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Donation Summary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/donations/summary",
+							"host": ["{{base_url}}"],
+							"path": ["donations", "summary"]
+						},
+						"description": "Get donation summary (total amount, count, etc.). Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Donation by ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/donations/:id",
+							"host": ["{{base_url}}"],
+							"path": ["donations", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "donation-id-here",
+									"description": "Donation ID"
+								}
+							]
+						},
+						"description": "Get donation by ID. Requires API key."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Donation",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/donations/:id",
+							"host": ["{{base_url}}"],
+							"path": ["donations", ":id"],
+							"variable": [
+								{
+									"key": "id",
+									"value": "donation-id-here",
+									"description": "Donation ID"
+								}
+							]
+						},
+						"description": "Delete donation. Requires API key."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Analytics",
+			"item": [
+				{
+					"name": "Get Analytics Summary",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/analytics/summary",
+							"host": ["{{base_url}}"],
+							"path": ["analytics", "summary"]
+						},
+						"description": "Get masjid analytics summary (members, events, donations, etc.). Requires API key.\n\nSupports query parameters for date filtering."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Email",
+			"item": [
+				{
+					"name": "Test Email",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "x-api-key",
+								"value": "{{api_key}}",
+								"type": "text"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"to\": \"test@example.com\",\n  \"subject\": \"Test Email\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/email/test",
+							"host": ["{{base_url}}"],
+							"path": ["email", "test"]
+						},
+						"description": "Test email sending (development only). Requires API key."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:3000",
+			"type": "string"
+		},
+		{
+			"key": "api_key",
+			"value": "your-api-key-here",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		},
+		{
+			"key": "member_token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
+
